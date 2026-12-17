@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wisdom Women Quiz</title>
+<style>
+:root{
+  --bg:#f4f6f9;
+  --card:#ffffff;
+  --ink:#111827;
+  --muted:#667085;
+  --line:#e4e7ec;
+  --accent:#1a56db;
+  --accent-soft:#eef4ff;
+  --accent-dark:#123fa3;
+  --ok:#047857;
+  --ok-soft:#ecfdf5;
+  --bad:#b42318;
+  --bad-soft:#fef3f2;
+  --warn:#b54708;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Malayalam","Manjari",sans-serif;
+  background:var(--bg);color:var(--ink);min-height:100vh;
+  padding:0 0 32px;display:flex;justify-content:center;
+  -webkit-font-smoothing:antialiased;
+}
+#app{width:100%;max-width:560px;padding:0 16px}
+.screen{display:none;animation:fade .18s ease}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 20px;
+  box-shadow:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.03)}
+.brand{display:flex;align-items:center;gap:9px;padding:18px 2px 14px}
+.brand .dot{width:26px;height:26px;border-radius:8px;background:var(--accent);display:flex;align-items:center;
+  justify-content:center;color:#fff;font-size:13px;font-weight:700}
+.brand .t{font-size:12px;font-weight:600;letter-spacing:.6px;color:var(--muted);text-transform:uppercase}
+.badge{display:inline-block;background:var(--accent-soft);color:var(--accent-dark);font-size:11.5px;font-weight:700;
+  letter-spacing:.5px;padding:5px 10px;border-radius:6px;margin-bottom:14px;text-transform:uppercase}
+h1{font-size:22px;line-height:1.4;margin:0 0 6px;font-weight:700;letter-spacing:-.2px}
+h2{font-size:18px;margin:0 0 12px;font-weight:700;letter-spacing:-.1px}
+p{margin:0 0 12px;line-height:1.65;color:var(--muted);font-size:14.5px}
+.ml{line-height:1.8}
+label{display:block;font-size:12.5px;font-weight:600;color:var(--ink);margin:16px 0 6px}
+input[type=text]{width:100%;padding:13px 14px;font-size:16px;border:1px solid var(--line);border-radius:10px;
+  background:#fff;color:var(--ink);font-family:inherit;outline:none;transition:border-color .15s,box-shadow .15s}
+input[type=text]::placeholder{color:#9aa4b2}
+input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(26,86,219,.12)}
+.btn{display:block;width:100%;padding:14px 16px;font-size:15.5px;font-weight:600;border:1px solid transparent;
+  border-radius:10px;background:var(--accent);color:#fff;margin-top:18px;font-family:inherit;cursor:pointer;
+  transition:background .15s,opacity .15s}
+.btn:hover{background:var(--accent-dark)}
+.btn:active{transform:translateY(.5px)}
+.btn:disabled{background:#c7d2e4;color:#fff;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{background:#f9fafb}
+.btn.primary-outline{background:#fff;color:var(--accent);border-color:#c9d8f7}
+.rules{list-style:none;padding:0;margin:0 0 4px}
+.rules li{display:flex;gap:11px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.7}
+.rules li:last-child{border-bottom:none}
+.rules .k{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:var(--accent-soft);color:var(--accent-dark);
+  font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:3px}
+.topbar{position:sticky;top:0;z-index:5;background:rgba(244,246,249,.92);backdrop-filter:blur(8px);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 2px 10px;border-bottom:1px solid var(--line)}
+.who{font-size:13.5px;font-weight:600;color:var(--ink);max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.timer{font-variant-numeric:tabular-nums;font-size:15px;font-weight:700;color:var(--ink);background:#fff;
+  border:1px solid var(--line);border-radius:8px;padding:5px 10px;letter-spacing:.3px}
+.timer.low{color:var(--bad);border-color:#f5c2bd;background:var(--bad-soft)}
+.bar{height:3px;border-radius:99px;background:#e4e7ec;overflow:hidden;margin:0 0 16px}
+.bar>i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .25s ease}
+.qnum{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.7px;margin-bottom:10px;text-transform:uppercase}
+.qtext{font-size:17px;line-height:1.8;margin:0 0 20px;font-weight:600;color:var(--ink)}
+.opt{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;padding:14px;margin-bottom:9px;
+  border:1px solid var(--line);border-radius:10px;background:#fff;font-family:inherit;font-size:15px;
+  line-height:1.7;color:var(--ink);cursor:pointer;transition:border-color .12s,background .12s,box-shadow .12s}
+.opt:hover{border-color:#c9d8f7;background:#fbfcff}
+.opt .l{flex:0 0 auto;width:24px;height:24px;border-radius:50%;border:1px solid #cfd6e0;
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--muted);background:#fff}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 1px var(--accent) inset}
+.opt.sel .l{background:var(--accent);border-color:var(--accent);color:#fff}
+.navrow{display:flex;gap:10px;margin-top:18px}
+.navrow .btn{margin-top:0}
+.footline{font-size:12.5px;color:var(--muted);text-align:center;margin-top:14px}
+.muted-note{font-size:12.5px;color:var(--muted);text-align:center;margin-top:16px;line-height:1.7}
+.big{font-size:48px;font-weight:700;color:var(--accent);line-height:1;text-align:center;margin:6px 0 4px;letter-spacing:-1px}
+.big small{font-size:19px;color:var(--muted);font-weight:600}
+.center{text-align:center}
+.spin{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;
+  margin:20px auto;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.stat{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.stat:last-child{border-bottom:none}
+.stat span{color:var(--muted)}
+.stat b{font-weight:600}
+.err{background:var(--bad-soft);color:var(--bad);border:1px solid #f5c2bd;border-radius:10px;padding:12px;
+  font-size:13.5px;margin-top:14px;line-height:1.6}
+.hide{display:none!important}
+.rev-h{font-size:15px;font-weight:700;margin:22px 0 10px;color:var(--ink);border-top:1px solid var(--line);padding-top:18px}
+.rev-item{background:#fbfcfd;border:1px solid var(--line);border-radius:10px;padding:13px 14px;margin-bottom:10px}
+.rev-q{font-size:14px;line-height:1.75;font-weight:600;margin-bottom:9px;color:var(--ink)}
+.rev-line{font-size:13.5px;line-height:1.65;margin-top:5px;padding-left:10px;border-left:2px solid var(--line)}
+.rev-line.bad{color:var(--bad);border-left-color:#f0a9a2}
+.rev-line.good{color:var(--ok);border-left-color:#8ed6b6;font-weight:600}
+.allright{background:var(--ok-soft);color:var(--ok);border:1px solid #c7ecda;border-radius:10px;padding:14px;
+  text-align:center;font-weight:600;margin-top:20px;font-size:14.5px}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- START -->
+  <section id="scr-start" class="screen on">
+    <div class="brand"><span class="dot">W</span><span class="t">Wisdom Women</span></div>
+    <div class="card">
+      <span class="badge">ഇസ്‌ലാമിക് സ്റ്റഡീസ്</span>
+      <h1 class="ml">ഇസ്‌ലാമിക് സ്റ്റഡീസ് ക്വിസ്</h1>
+      <p class="ml">25 ചോദ്യങ്ങൾ · 25 മിനിറ്റ് · ഓരോ ചോദ്യത്തിനും 1 മാർക്ക്</p>
+      <label for="in-name">പേര്</label>
+      <input id="in-name" type="text" placeholder="നിങ്ങളുടെ പേര്" autocomplete="name" autocapitalize="words">
+      <label for="in-class">ക്ലാസ്</label>
+      <input id="in-class" type="text" placeholder="ഉദാ: +1, +2, Degree" autocomplete="off">
+      <button id="btn-start" class="btn" disabled>തുടരുക</button>
+    </div>
+  </section>
+
+  <!-- INSTRUCTIONS -->
+  <section id="scr-info" class="screen">
+    <div class="brand"><span class="dot">W</span><span class="t">Wisdom Women</span></div>
+    <div class="card">
+      <span class="badge">നിർദ്ദേശങ്ങൾ</span>
+      <h2 class="ml">ക്വിസ് തുടങ്ങുന്നതിന് മുൻപ്</h2>
+      <ul class="rules ml">
+        <li><span class="k">1</span><span>ആകെ <b>25 ചോദ്യങ്ങൾ</b>. ഓരോ ചോദ്യത്തിനും <b>1 മാർക്ക്</b>.</span></li>
+        <li><span class="k">2</span><span>ആകെ സമയം <b>25 മിനിറ്റ്</b>. സമയം കഴിഞ്ഞാൽ ഉത്തരങ്ങൾ സ്വയം സമർപ്പിക്കപ്പെടും.</span></li>
+        <li><span class="k">3</span><span><b>നെഗറ്റീവ് മാർക്കിംഗ് ഇല്ല.</b> ഉത്തരം അറിയില്ലെങ്കിലും ഒരു ഓപ്ഷൻ തിരഞ്ഞെടുക്കാം.</span></li>
+        <li><span class="k">4</span><span>ഒരു ചോദ്യത്തിന് <b>ഒരു ഉത്തരം മാത്രം</b>. മാറ്റണമെങ്കിൽ മറ്റൊരു ഓപ്ഷൻ ടാപ്പ് ചെയ്യുക.</span></li>
+        <li><span class="k">5</span><span><b>മുൻപ് / അടുത്തത്</b> ബട്ടണുകൾ ഉപയോഗിച്ച് ചോദ്യങ്ങൾക്കിടയിൽ പോകാം.</span></li>
+        <li><span class="k">6</span><span>പേജ് <b>റിഫ്രെഷ് ചെയ്യരുത്</b>, ടാബ് അടയ്ക്കരുത്. സമയം നഷ്ടപ്പെടും.</span></li>
+        <li><span class="k">7</span><span>ഉത്തരങ്ങൾ സമർപ്പിച്ചാൽ ഉടൻ <b>സ്കോറും തെറ്റായ ഉത്തരങ്ങളും</b> കാണാം.</span></li>
+      </ul>
+      <button id="btn-go" class="btn">ക്വിസ് തുടങ്ങുക</button>
+      <button id="btn-back" class="btn ghost">പേര് മാറ്റണം</button>
+    </div>
+  </section>
+  <!-- QUIZ -->
+  <section id="scr-quiz" class="screen">
+    <div class="topbar">
+      <span class="who" id="who">-</span>
+      <span class="timer" id="clock">25:00</span>
+    </div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="card">
+      <div class="qnum" id="qnum">ചോദ്യം 1 / 25</div>
+      <p class="qtext ml" id="qtext"></p>
+      <div id="opts"></div>
+      <div class="navrow">
+        <button id="btn-prev" class="btn ghost">മുൻപ്</button>
+        <button id="btn-next" class="btn">അടുത്തത്</button>
+      </div>
+      <button id="btn-submit" class="btn primary-outline">ഉത്തരങ്ങൾ സമർപ്പിക്കുക</button>
+      <div class="footline ml"><span id="answered">0</span> / 25 ഉത്തരം നൽകി</div>
+    </div>
+  </section>
+
+  <!-- SUBMIT -->
+  <section id="scr-confirm" class="screen">
+    <div class="brand"><span class="dot">W</span><span class="t">Wisdom Women</span></div>
+    <div class="card">
+      <span class="badge">സമർപ്പിക്കാൻ മുൻപ്</span>
+      <h2 class="ml">ഉത്തരങ്ങൾ സമർപ്പിക്കണോ?</h2>
+      <div class="stat"><span>പേര്</span><b id="c-name">-</b></div>
+      <div class="stat"><span>ക്ലാസ്</span><b id="c-class">-</b></div>
+      <div class="stat"><span>ഉത്തരം നൽകിയത്</span><b id="c-answered">0 / 25</b></div>
+      <div class="stat"><span>ബാക്കി സമയം</span><b id="c-left">-</b></div>
+      <div id="c-warn" class="err hide"></div>
+      <button id="btn-final" class="btn">സമർപ്പിക്കുക</button>
+      <button id="btn-cancel" class="btn ghost">തിരികെ ക്വിസിലേക്ക്</button>
+    </div>
+  </section>
+
+  <!-- SAVING -->
+  <section id="scr-saving" class="screen">
+    <div class="brand"><span class="dot">W</span><span class="t">Wisdom Women</span></div>
+    <div class="card center">
+      <div class="spin" id="spin"></div>
+      <h2 class="ml" id="saving-title">സമർപ്പിക്കുന്നു...</h2>
+      <p class="ml" id="saving-note">ദയവായി കാത്തിരിക്കുക, ഈ പേജ് അടയ്ക്കരുത്.</p>
+      <div id="save-err" class="err hide"></div>
+      <button id="btn-retry" class="btn hide">വീണ്ടും ശ്രമിക്കുക</button>
+    </div>
+  </section>
+
+  <!-- SCORE -->
+  <section id="scr-score" class="screen">
+    <div class="brand"><span class="dot">W</span><span class="t">Wisdom Women</span></div>
+    <div class="card">
+      <div class="center">
+        <span class="badge">ഫലം</span>
+        <div class="big" id="s-score">0<small>/25</small></div>
+        <h2 class="ml" id="s-name" style="margin-bottom:4px"></h2>
+        <p class="ml" id="s-msg" style="margin-bottom:16px"></p>
+      </div>
+      <div class="stat"><span>മാർക്ക്</span><b id="s-marks">0 / 25</b></div>
+      <div class="stat"><span>ശതമാനം</span><b id="s-pct">0%</b></div>
+      <div class="stat"><span>എടുത്ത സമയം</span><b id="s-time">-</b></div>
+      <div class="stat"><span>ഉത്തരം നൽകിയത്</span><b id="s-attempted">0 / 25</b></div>
+      <div id="review"></div>
+      <p class="muted-note ml">ഉത്തരങ്ങൾ അധ്യാപകന് അയച്ചു കൊടുത്തിട്ടുണ്ട്. വിൻഡോ അടയ്ക്കാം.</p>
+    </div>
+  </section>
+
+</div>
+<script>
+var TOTAL_MIN = 25;
+var QUESTIONS = [
+{
+q: "സ്ഥിര താമസക്കാരന് കാലുറയിൽ തടവുന്നതിന്റെ സമയപരിധി എത്ര ?",
+o: [
+"രണ്ട് രാത്രിയും രണ്ടു പകലും",
+"മൂന്ന് രാത്രിയും മൂന്ന് പകലും",
+"ഒരു പകലും ഒരു രാത്രിയും"
+]
+},
+{
+q: "വുളു ഇല്ലാത്ത അവസ്ഥക്ക് പറയുന്ന പേരെന്ത് ?",
+o: [
+"വലിയ അശുദ്ധി",
+"ചെറിയ അശുദ്ധി",
+"ഇവയൊന്നുമല്ല"
+]
+},
+{
+q: "ആർത്തവത്തിൽ നിന്ന് ഏറ്റവും കുറഞ്ഞത് _",
+o: [
+"40 ദിവസം",
+"15 ദിവസം",
+"ഒരു ദിവസം"
+]
+},
+{
+q: "മുസ്ലിം ആവുക എന്നത് നമസ്കാരത്തിന്റെ  _ ൽ പെട്ടതാണ്",
+o: [
+"ശർത്വ്",
+"ഫർള്",
+"സുന്നത്ത്"
+]
+},
+{
+q: "പ്രസവ രക്തത്തിൽ കൂടിയ കാലയളവ് എത്ര?",
+o: [
+"40 ദിവസം",
+"90 ദിവസം",
+"60 ദിവസം"
+]
+},
+{
+q: "യാത്രക്കാരന് കാലുറയിൽ തടയാനുള്ള സമയപരിധി എത്ര?",
+o: [
+"1 പകലും 1 രാത്രിയും",
+"2 പകലും 2 രാത്രിയും",
+"3 പകലും 3 രാത്രിയും"
+]
+},
+{
+q: "പ്രാരംഭ പ്രാർത്ഥന ഏതിൽ പെട്ടതാണ്?",
+o: [
+"നമസ്കാരത്തിന്റെ സുന്നത്ത്",
+"നമസ്കാരത്തിന്റെ ഫർള്",
+"ഇതൊന്നുമല്ല"
+]
+},
+{
+q: "പരലോകത്ത് ആദ്യം വിചാരണ ചെയ്യപ്പെടുന്ന ഇബാദത്ത്?",
+o: [
+"നോമ്പ്",
+"നമസ്കാരം",
+"സകാത്ത്"
+]
+},
+{
+q: "2 സുജൂദുകൾക്കിടയിലുള്ള ഇരുത്തം _",
+o: [
+"ഇഫ്തിറാശ്",
+"തവറുക്ക്",
+"തുമ്അിനീനത്ത്."
+]
+},
+{
+q: "وارزقني എന്നപദത്തിൻറെ അർത്ഥം?",
+o: [
+"എനിക്ക് പുറത്തു തരണേ",
+"എനിക്ക് ആരോഗ്യം നൽകണേ",
+"എനിക്ക് ഉപജീവനം നൽകണേ"
+]
+},
+{
+q: "ബുദ്ധിമുട്ടുകൾ പ്രശ്നങ്ങളും വരുമ്പോൾ നമസ്കാരം _ആക്കാം?",
+o: [
+"കസ്ർ",
+"ജംഅ്",
+"സൗമ്"
+]
+},
+{
+q: "യാത്രക്കാരന് മാത്രമുള്ള നമസ്കാരത്തിലെ ഇളവാണ് _",
+o: [
+"കസ്ർ",
+"ജംഅ്",
+"സ്വബ്ർ"
+]
+},
+{
+q: "റുകൂഇലെയും സുജൂദിലെയും പ്രാർത്ഥന എത്ര പ്രാവശ്യം ചൊല്ലലാണ് വാജിബ്",
+o: [
+"1",
+"2",
+"3"
+]
+},
+{
+q: "ജമാഅത്ത് നമസ്കാരത്തിന് ഒറ്റക്ക് നമസ്കരിക്കുന്നതിനേക്കാൾ എത്ര ഇരട്ടി പ്രതിഫലം ലഭിക്കും?",
+o: [
+"25",
+"26",
+"27"
+]
+},
+{
+q: "ഒരു കാര്യത്തിൽ നന്മ സ്ഥിരപ്പെടലും അതിൽ വർദ്ധനവ് ഉണ്ടാകലുമാണ് _",
+o: [
+"റഹ്മത്ത്",
+"ബർക്കത്ത്",
+"ഫള്‌ല്"
+]
+},
+{
+q: "സൂറത്ത് ബഖറയിലെ മഹത്വമേറിയ വചനങ്ങളാണ്_",
+o: [
+"ആമന റസൂലു",
+"ആയത്തുൽ കുർസിയ്",
+"ആയത്തുദ്ദൈൻ"
+]
+},
+{
+q: "ഒരു കാര്യത്തിൽ തീരുമാനമെടുക്കാൻ ബുദ്ധിമുട്ടുമ്പോൾ അല്ലാഹുവിലേക്ക് വിട്ടുകൊണ്ട് നല്ലതിനെ തിരഞ്ഞെടുക്കാൻ വേണ്ടി നമസ്കാരം ആണ് _",
+o: [
+"സ്വലാത്തുൽ കുസൂഫ്",
+"സ്വലാത്തുൽ ഇസ്തിഹാറ",
+"ഖിയാമുല്ലൈൽ"
+]
+},
+{
+q: "മയ്യത്ത് മറവ് ചെയ്യലിലെ വിധി",
+o: [
+"ഫർള്",
+"ഫർള് ഐൻ",
+"ഫർള് കിഫായ"
+]
+},
+{
+q: "മയ്യത്ത് ഖബർ അടക്കുന്നത് വരെ കാത്തുനിന്നാൽ ലഭിക്കുന്ന പ്രതിഫലം എത്ര?",
+o: [
+"ഒരു ഖീറാത്ത്",
+"രണ്ട് ഖീറാത്ത്",
+"മൂന്ന് ഖീറാത്ത്"
+]
+},
+{
+q: "ഒരു ഖീറാത്തിന്റെ വലുപ്പമായി വരുന്നത്_",
+o: [
+"ഒരു ഉഹ്ദ് മല",
+"രണ്ടു ഉഹ്ദ് മല",
+"മൂന്ന് ഉഹ്ദ് മല"
+]
+},
+{
+q: "തൗഹീദുള്ള_ ആളുകൾ മയ്യത്ത് നമസ്കരിച്ചാൽ അല്ലാഹു ആ ശുപാർശ സ്വീകരിക്കുമെന്ന് ഹദീസിൽ ഉണ്ട്.",
+o: [
+"40",
+"50",
+"60"
+]
+},
+{
+q: "_ സ്വഫ് ആളുകൾ  ഒരു മയ്യത്തിന് വേണ്ടി നമസ്കരിച്ചാൽ മയ്യത്തിന്റെ പാപങ്ങൾ അല്ലാഹു പൊറുത്തു കൊടുക്കുമെന്ന് ഹദീസിലുണ്ട്.",
+o: [
+"3",
+"5",
+"4"
+]
+},
+{
+q: "പുരുഷന്മാരുടെയും സ്ത്രീകളുടെയും കുട്ടിയുടെയും മയ്യത്ത് ഉണ്ടെങ്കിൽ ഇമാമിന്റെ അടുത്ത് വെക്കേണ്ടത് ആരുടെ മയ്യത്താണ്?",
+o: [
+"കുട്ടിയുടെ",
+"സ്ത്രീയുടെ",
+"പുരുഷന്റെ"
+]
+},
+{
+q: "പുരുഷന്റെയും സ്ത്രീയുടെയും മയ്യത്ത് ഒരുമിച്ച് നമസ്കരിക്കുമ്പോൾ സ്ത്രീയുടെ മയ്യത്ത് വെക്കേണ്ടത് എവിടെ?",
+o: [
+"സ്ത്രീയുടെ മധ്യഭാഗം  പുരുഷന്റെ തല ഭാഗത്ത്",
+"സ്ത്രീയുടെ മധ്യഭാഗം പുരുഷൻറെ കാൽ ഭാഗത്ത്",
+"രണ്ടു മയ്യത്തും ഒരേപോലെ"
+]
+},
+{
+q: "എല്ലാ അറബി മാസങ്ങളിലെയും 13, 14, 15 തീയതികളിൽ വരുന്ന സുന്നത്ത് നോമ്പാണ്_",
+o: [
+"ആഷുറാഹ്",
+"താസുഅഅ്",
+"അയ്യാമുൽബീള്"
+]
+}
+];
+</script>
+<script>
+(function(){
+  var answers = new Array(QUESTIONS.length).fill('');
+  var idx = 0, startedAt = 0, deadline = 0, tickId = null, saved = false, lastResult = null, sid = '';
+  var $ = function(id){ return document.getElementById(id); };
+  var N = QUESTIONS.length;
+
+  function show(id){
+    ['scr-start','scr-info','scr-quiz','scr-confirm','scr-saving','scr-score'].forEach(function(s){
+      $(s).classList.toggle('on', s === id);
+    });
+    window.scrollTo(0,0);
+  }
+
+  // ---- start screen
+  function checkStart(){
+    var ok = $('in-name').value.trim().length > 0 && $('in-class').value.trim().length > 0;
+    $('btn-start').disabled = !ok;
+  }
+  $('in-name').addEventListener('input', checkStart);
+  $('in-class').addEventListener('input', checkStart);
+  $('btn-start').addEventListener('click', function(){
+    $('who').textContent = $('in-name').value.trim();
+    show('scr-info');
+  });
+  $('btn-back').addEventListener('click', function(){ show('scr-start'); });
+
+  // ---- instructions -> quiz
+  $('btn-go').addEventListener('click', function(){
+    sid = makeSid();
+    startedAt = Date.now();
+    deadline = startedAt + TOTAL_MIN * 60 * 1000;
+    render();
+    show('scr-quiz');
+    tick();
+    if (tickId) clearInterval(tickId);
+    tickId = setInterval(tick, 500);
+  });
+
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function fmtLeft(ms){
+    if (ms < 0) ms = 0;
+    var s = Math.floor(ms / 1000);
+    return pad(Math.floor(s / 60)) + ':' + pad(s % 60);
+  }
+  function tick(){
+    if (!deadline) return;
+    var left = deadline - Date.now();
+    $('clock').textContent = fmtLeft(left);
+    $('clock').classList.toggle('low', left < 120000);
+    if (left <= 0 && !saved){
+      clearInterval(tickId);
+      finalSubmit(true);
+    }
+  }
+
+  var LETTERS = ['A','B','C'];
+
+  function renderReview(correct){
+    var box = $('review');
+    if (!box) return;
+    box.innerHTML = '';
+    if (!correct || !correct.length) return;
+    var wrong = [];
+    for (var i = 0; i < N; i++){
+      if ((answers[i] || '') !== correct[i]) wrong.push(i);
+    }
+    if (!wrong.length){
+      var all = document.createElement('div');
+      all.className = 'allright';
+      all.textContent = 'എല്ലാ ചോദ്യങ്ങൾക്കും ശരിയായ ഉത്തരം! മാഷാ അല്ലാഹ്.';
+      box.appendChild(all);
+      return;
+    }
+    var h = document.createElement('h3');
+    h.className = 'rev-h';
+    h.textContent = 'തെറ്റിയ ചോദ്യങ്ങൾ (' + wrong.length + ')';
+    box.appendChild(h);
+    wrong.forEach(function(i){
+      var q = QUESTIONS[i];
+      var c = correct[i];
+      var item = document.createElement('div');
+      item.className = 'rev-item';
+      var t = document.createElement('div');
+      t.className = 'rev-q';
+      t.textContent = (i + 1) + '. ' + q.q;
+      item.appendChild(t);
+      var mine = document.createElement('div');
+      mine.className = 'rev-line bad';
+      var chosen = answers[i];
+      mine.textContent = 'നിങ്ങളുടെ ഉത്തരം: ' + (chosen
+        ? chosen + ') ' + q.o[LETTERS.indexOf(chosen)]
+        : 'ഉത്തരം നൽകിയിട്ടില്ല');
+      item.appendChild(mine);
+      var ok = document.createElement('div');
+      ok.className = 'rev-line good';
+      ok.textContent = 'ശരിയായ ഉത്തരം: ' + c + ') ' + q.o[LETTERS.indexOf(c)];
+      item.appendChild(ok);
+      box.appendChild(item);
+    });
+  }
+
+  // ---- quiz rendering
+  function render(){
+    var q = QUESTIONS[idx];
+    $('qnum').textContent = 'ചോദ്യം ' + (idx + 1) + ' / ' + N;
+    $('qtext').textContent = q.q;
+    var box = $('opts');
+    box.innerHTML = '';
+    var letters = ['A','B','C'];
+    for (var i = 0; i < q.o.length; i++){
+      (function(i){
+        var btn = document.createElement('button');
+        btn.className = 'opt' + (answers[idx] === letters[i] ? ' sel' : '');
+        btn.setAttribute('type','button');
+        var l = document.createElement('span'); l.className = 'l'; l.textContent = letters[i];
+        var t = document.createElement('span'); t.textContent = q.o[i];
+        btn.appendChild(l); btn.appendChild(t);
+        btn.addEventListener('click', function(){
+          answers[idx] = letters[i];
+          render();
+        });
+        box.appendChild(btn);
+      })(i);
+    }
+    var done = answers.filter(function(a){ return a; }).length;
+    $('answered').textContent = done;
+    $('bar').style.width = ((idx + 1) / N * 100) + '%';
+    $('btn-prev').style.visibility = idx === 0 ? 'hidden' : 'visible';
+    var last = idx === N - 1;
+    $('btn-next').classList.toggle('hide', last);
+    $('btn-submit').classList.toggle('primary-outline', !last);
+  }
+
+  $('btn-prev').addEventListener('click', function(){ if (idx > 0){ idx--; render(); } });
+  $('btn-next').addEventListener('click', function(){ if (idx < N - 1){ idx++; render(); } });
+  $('btn-submit').addEventListener('click', openConfirm);
+
+  // ---- confirm
+  function openConfirm(){
+    var done = answers.filter(function(a){ return a; }).length;
+    $('c-name').textContent = $('in-name').value.trim();
+    $('c-class').textContent = $('in-class').value.trim();
+    $('c-answered').textContent = done + ' / ' + N;
+    $('c-left').textContent = fmtLeft(deadline - Date.now());
+    if (done < N){
+      $('c-warn').textContent = (N - done) + ' ചോദ്യങ്ങൾക്ക് ഉത്തരം നൽകിയിട്ടില്ല. ഉത്തരം നൽകാത്ത ചോദ്യങ്ങൾക്ക് മാർക്ക് ലഭിക്കില്ല.';
+      $('c-warn').classList.remove('hide');
+    } else {
+      $('c-warn').classList.add('hide');
+    }
+    show('scr-confirm');
+  }
+  $('btn-cancel').addEventListener('click', function(){ show('scr-quiz'); });
+  $('btn-final').addEventListener('click', function(){ finalSubmit(false); });
+
+  // ---- submit plumbing
+  // POST only. Nothing about the student is ever put in a URL: no query string,
+  // no JSONP script request, no GET fallback. If the POST does not come back the
+  // page asks the student to retry, and the retry re-sends the same submission id
+  // so the server recognises it instead of writing a second row.
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbzOiL3n3_6WHASX0YAEQCgLEfg2RCEO0IiII6N-OO9POUvR8VAGiNFx73mjK_IN-ZyoKA/exec';
+
+  function makeSid(){
+    var s = '';
+    try { if (window.crypto && window.crypto.randomUUID) s = window.crypto.randomUUID(); } catch(e){}
+    if (!s){
+      var b = [];
+      try { b = window.crypto.getRandomValues(new Uint8Array(16)); } catch(e){ b = []; }
+      for (var i = 0; i < 16; i++){
+        var v = b.length ? b[i] : Math.floor(Math.random() * 256);
+        s += ('0' + v.toString(16)).slice(-2);
+      }
+      s = s.slice(0,8) + '-' + s.slice(8,12) + '-' + s.slice(12,16) + '-' + s.slice(16,20) + '-' + s.slice(20);
+    }
+    return s;
+  }
+
+  function send(payload, onOk, onFail){
+    var body = JSON.stringify(payload);
+    try {
+      fetch(ENDPOINT, {
+        method: 'POST',
+        body: body,
+        headers: {'Content-Type': 'text/plain;charset=utf-8'},
+        redirect: 'follow',
+        cache: 'no-store'
+      })
+        .then(function(r){ return r.text(); })
+        .then(function(t){
+          var j = null;
+          try { j = JSON.parse(t); } catch(e){}
+          if (j && j.ok) { onOk(j); } else { onFail(); }
+        })
+        .catch(function(){ onFail(); });
+    } catch(e) { onFail(); }
+  }
+
+  // ---- submit
+
+  function finalSubmit(auto){
+    if (saved) return;
+    var finishISO = new Date().toISOString();
+    var startISO = new Date(startedAt).toISOString();
+    var payload = {
+      sid: sid,
+      name: $('in-name').value.trim(),
+      klass: $('in-class').value.trim(),
+      answers: answers.slice(),
+      startISO: startISO,
+      finishISO: finishISO
+    };
+    try { localStorage.setItem('ws_quiz_backup', JSON.stringify(payload)); } catch(e){}
+
+    $('spin').classList.remove('hide');
+    $('saving-title').textContent = auto ? 'സമയം കഴിഞ്ഞു, സമർപ്പിക്കുന്നു...' : 'സമർപ്പിക്കുന്നു...';
+    $('saving-note').textContent = 'ദയവായി കാത്തിരിക്കുക, ഈ പേജ് അടയ്ക്കരുത്.';
+    $('save-err').classList.add('hide');
+    $('btn-retry').classList.add('hide');
+    show('scr-saving');
+
+    var finished = false;
+    var timer = setTimeout(function(){
+      if (!finished) saveFailed('സെർവറിൽ നിന്ന് മറുപടി ലഭിച്ചില്ല. വീണ്ടും ശ്രമിക്കുക.');
+    }, 30000);
+    function onOk(res){
+      if (finished) return; finished = true; clearTimeout(timer);
+      saved = true; lastResult = res || {};
+      try { localStorage.removeItem('ws_quiz_backup'); } catch(e){}
+      if (tickId) clearInterval(tickId);
+      showScore(auto);
+    }
+    function onFail(){
+      if (finished) return; finished = true; clearTimeout(timer);
+      saveFailed('ഉത്തരങ്ങൾ സേവ് ചെയ്യാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക.');
+    }
+    send(payload, onOk, onFail);
+  }
+
+  function saveFailed(msg){
+    $('spin').classList.add('hide');
+    $('saving-title').textContent = 'സമർപ്പിക്കാൻ കഴിഞ്ഞില്ല';
+    $('saving-note').textContent = 'ഇന്റർനെറ്റ് പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക. ഒരേ ഉത്തരങ്ങൾ രണ്ടുതവണ സേവ് ആവില്ല.';
+    $('save-err').textContent = msg;
+    $('save-err').classList.remove('hide');
+    $('btn-retry').classList.remove('hide');
+  }
+  $('btn-retry').addEventListener('click', function(){ finalSubmit(false); });
+
+  function showScore(auto){
+    var score = (lastResult && typeof lastResult.score === 'number') ? lastResult.score : null;
+    var done = answers.filter(function(a){ return a; }).length;
+    var pct = score === null ? 0 : Math.round(score / N * 100);
+    $('s-score').innerHTML = (score === null ? '&mdash;' : score) + '<small>/' + N + '</small>';
+    $('s-name').textContent = $('in-name').value.trim() + ' · ' + $('in-class').value.trim();
+    var msg = 'മാഷാ അല്ലാഹ്! മികച്ച പ്രകടനം.';
+    if (pct < 40) msg = 'കൂടുതൽ പഠിച്ച് അടുത്ത തവണ കൂടുതൽ മാർക്ക് നേടാം.';
+    else if (pct < 60) msg = 'നല്ല ശ്രമം. ഇനിയും മെച്ചപ്പെടുത്താം.';
+    else if (pct < 80) msg = 'വളരെ നല്ലത്! തുടർന്നും പഠിക്കുക.';
+    if (auto) msg = 'സമയം അവസാനിച്ചു. ' + msg;
+    $('s-msg').textContent = msg;
+    $('s-marks').textContent = (score === null ? '-' : score) + ' / ' + N;
+    $('s-pct').textContent = score === null ? '-' : pct + '%';
+    $('s-attempted').textContent = done + ' / ' + N;
+    var mins = (lastResult && typeof lastResult.minutes === 'number')
+      ? lastResult.minutes
+      : Math.round((Date.now() - startedAt) / 6000) / 10;
+    $('s-time').textContent = mins + ' മിനിറ്റ്';
+    renderReview(lastResult && lastResult.correct);
+    show('scr-score');
+  }
+
+  // ---- guard against accidental refresh mid-quiz
+  window.addEventListener('beforeunload', function(e){
+    if (startedAt && !saved){
+      e.preventDefault();
+      e.returnValue = '';
+      return '';
+    }
+  });
+})();
+</script>
+</body>
+</html>
